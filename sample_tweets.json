@@ -1,0 +1,14 @@
+[
+  {
+    "account": "my_account",
+    "text": "تجربة أول تغريدة مجدولة من البرنامج 🔥",
+    "scheduled_time": "2026-07-25 14:30:00",
+    "media": []
+  },
+  {
+    "account": "my_account",
+    "text": "تغريدة ثانية مع صورة مرفقة",
+    "scheduled_time": "2026-07-26 09:00:00",
+    "media": ["C:/Users/YourName/Pictures/example.jpg"]
+  }
+]

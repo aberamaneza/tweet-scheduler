@@ -1,15 +1,51 @@
-# Description
+# مجدول التغريدات (Tweet Scheduler)
 
-**Tweet Scheduler** is an open-source Python project for scheduling and automatically publishing tweets on Twitter/X.
+برنامج بواجهة رسومية أنيقة (customtkinter) لجدولة ونشر التغريدات تلقائيًا على أكثر من حساب تويتر (X)، مع دعم الصور والفيديو، واستيراد التغريدات من ملف JSON، وتخزين كل شيء في SQLite.
 
-It allows you to create tweets, assign them a specific date and time, and let the scheduler publish them automatically. The project is designed to be simple, lightweight, and easy to extend.
+## ⚠️ تنبيه أمان مهم
+- المفاتيح (API Keys) التي أرسلتها في رسالتك تبدو مفاتيح حقيقية شغّالة. **قم بإلغائها (Revoke/Regenerate) فورًا** من [developer.x.com](https://developer.x.com) قبل استخدامها في أي مكان، حتى لا يستخدمها أحد غيرك.
+- لا تضع المفاتيح مباشرة في الكود. البرنامج يخزنها في ملف `scheduler.db` (SQLite) محليًا على جهازك فقط.
+- لا تشارك ملف `scheduler.db` مع أي أحد لأنه يحتوي مفاتيح حساباتك.
 
-### Features
+## المتطلبات
+```bash
+pip install -r requirements.txt
+```
 
-* Schedule tweets for specific dates and times
-* Automatically publish scheduled tweets
-* Manage multiple scheduled tweets
-* Simple and extensible Python architecture
-* Open-source and easy to customize
+يحتاج حساب المطوّر في X أن يكون فيه صلاحية **Read and Write** (وليس Read only) حتى يقدر البرنامج ينشر تغريدات.
 
-Built with Python and intended for developers who want a lightweight foundation for building their own Twitter/X automation and scheduling tools.
+## التشغيل
+```bash
+python main.py
+```
+
+## المزايا
+1. **دعم عدة حسابات**: أضف كل حساباتك من تبويب "الحسابات"، وكل حساب له مفاتيحه الخاصة.
+2. **تغريدة جديدة**: من تبويب "➕ تغريدة جديدة" اختر الحساب، اكتب النص، حدد وقت النشر، وأرفق صور/فيديو إن أردت.
+3. **استيراد من JSON**: من تبويب "📥 استيراد JSON" اختر ملفًا بالصيغة الموضحة داخل التبويب (أو استخدم `sample_tweets.json` كمثال).
+4. **النشر التلقائي**: خيط خلفية (scheduler) يفحص كل 20 ثانية التغريدات المستحقة وينشرها فورًا على الحساب الصحيح.
+5. **السجل (Logs)**: تبويب يعرض كل عملية نشر ناجحة أو فاشلة مع سبب الفشل إن وجد.
+6. **دعم الوسائط**: صور (jpg/png/gif) وفيديو (mp4/mov) — يتم رفعها تلقائيًا عبر Twitter API v1.1 media upload قبل ربطها بالتغريدة.
+
+## هيكل قاعدة البيانات
+- **accounts**: بيانات كل حساب (الاسم، المفاتيح الأربعة، حالة التفعيل).
+- **tweets**: كل تغريدة مرتبطة بحساب، نصها، الوسائط (JSON array من المسارات)، وقت النشر، الحالة (pending/posted/failed).
+- **logs**: سجل كل الأحداث.
+
+## صيغة ملف الاستيراد JSON
+```json
+[
+  {
+    "account": "اسم_الحساب_كما_سجلته_في_البرنامج",
+    "text": "نص التغريدة",
+    "scheduled_time": "2026-07-25 14:30:00",
+    "media": ["path/to/image.jpg"]
+  }
+]
+```
+- `account` يجب أن يطابق بالضبط الاسم الذي أدخلته عند إضافة الحساب في تبويب "الحسابات".
+- `media` اختياري، يمكن حذفه أو تركه `[]`.
+
+## ملاحظات
+- صيغة الوقت دائمًا: `YYYY-MM-DD HH:MM:SS` وتُقرأ بتوقيت جهازك المحلي.
+- إذا فشلت تغريدة (مثلاً بسبب انتهاء صلاحية Access Token أو تجاوز حد الاستخدام)، تظهر برسالة الخطأ في تبويب التغريدات وتبويب السجل، ولا يعيد البرنامج محاولة نشرها تلقائيًا (تقدر تحذفها أو تعدلها وتعيد جدولتها).
